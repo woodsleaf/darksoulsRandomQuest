@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Dark Souls: Remastered — Рандомайзер</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'IM Fell English', serif;
+    background: radial-gradient(ellipse at center, #1a1410 0%, #0a0705 100%);
+    color: #d4c5a0;
+    min-height: 100vh;
+    padding: 30px 15px;
+  }
+  .container { max-width: 950px; margin: 0 auto; }
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    text-align: center;
+    font-size: 2.6em;
+    color: #c9a961;
+    letter-spacing: 4px;
+    text-shadow: 0 0 20px rgba(201,169,97,0.4), 2px 2px 4px #000;
+    margin-bottom: 5px;
+  }
+  .subtitle {
+    text-align: center;
+    font-style: italic;
+    color: #8a7a55;
+    margin-bottom: 30px;
+    letter-spacing: 2px;
+  }
+  .panel {
+    background: linear-gradient(180deg, rgba(25,18,12,0.95) 0%, rgba(15,10,6,0.95) 100%);
+    border: 1px solid #5a4a2a;
+    border-top: 2px solid #c9a961;
+    border-bottom: 2px solid #c9a961;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.8), inset 0 0 40px rgba(0,0,0,0.4);
+    position: relative;
+  }
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 4px; left: 4px; right: 4px; bottom: 4px;
+    border: 1px solid rgba(201,169,97,0.15);
+    pointer-events: none;
+  }
+  h2 {
+    font-family: 'Cinzel', serif;
+    font-weight: 600;
+    color: #c9a961;
+    font-size: 1.5em;
+    margin-bottom: 15px;
+    letter-spacing: 2px;
+    border-bottom: 1px solid rgba(201,169,97,0.3);
+    padding-bottom: 8px;
+  }
+  .class-name {
+    font-family: 'Cinzel', serif;
+    font-size: 2em;
+    color: #e8d59a;
+    text-align: center;
+    margin: 10px 0;
+    text-shadow: 0 0 15px rgba(232,213,154,0.5);
+  }
+  .class-desc {
+    font-style: italic;
+    color: #a89870;
+    text-align: center;
+    margin-bottom: 15px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: rgba(0,0,0,0.4);
+    border-left: 3px solid #c9a961;
+  }
+  .stat-name { color: #a89870; letter-spacing: 1px; }
+  .stat-value {
+    color: #e8d59a;
+    font-weight: bold;
+    font-family: 'Cinzel', serif;
+    font-size: 1.2em;
+  }
+  .items-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .items-list li {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid #5a4a2a;
+    padding: 6px 12px;
+    font-size: 0.95em;
+    color: #d4c5a0;
+  }
+  .items-list li::before { content: '⚔ '; color: #c9a961; }
+  .items-list.projectiles li::before { content: '🏹 '; color: #8b7340; }
+  .path-list {
+    list-style: none;
+    counter-reset: path-counter;
+  }
+  .path-list li {
+    counter-increment: path-counter;
+    padding: 10px 15px 10px 50px;
+    margin-bottom: 6px;
+    background: rgba(0,0,0,0.4);
+    border-left: 3px solid #8b0000;
+    position: relative;
+    transition: all 0.3s;
+  }
+  .path-list li:hover {
+    background: rgba(139,0,0,0.15);
+    border-left-color: #c9a961;
+  }
+  .path-list li::before {
+    content: counter(path-counter);
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    color: #c9a961;
+    font-size: 1.2em;
+  }
+  .path-note {
+    font-size: 0.85em;
+    color: #8a7a55;
+    font-style: italic;
+    display: block;
+    margin-top: 3px;
+  }
+  .btn-group {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 25px 0;
+  }
+  button {
+    font-family: 'Cinzel', serif;
+    font-weight: 600;
+    letter-spacing: 2px;
+    padding: 14px 30px;
+    background: linear-gradient(180deg, #2a1a10 0%, #1a0f08 100%);
+    color: #c9a961;
+    border: 2px solid #c9a961;
+    cursor: pointer;
+    font-size: 1em;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    box-shadow: 0 0 15px rgba(201,169,97,0.2);
+  }
+  button:hover {
+    background: linear-gradient(180deg, #c9a961 0%, #8b7340 100%);
+    color: #1a0f08;
+    box-shadow: 0 0 25px rgba(201,169,97,0.6);
+    transform: translateY(-2px);
+  }
+  button:active { transform: translateY(0); }
+  .btn-secondary { border-color: #8b0000; color: #d4a0a0; }
+  .btn-secondary:hover {
+    background: linear-gradient(180deg, #8b0000 0%, #4a0000 100%);
+    color: #fff;
+    box-shadow: 0 0 25px rgba(139,0,0,0.6);
+  }
+  .fade-in { animation: fadeIn 0.6s ease-in; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .quote {
+    text-align: center;
+    font-style: italic;
+    color: #6a5a3a;
+    margin-top: 20px;
+    font-size: 0.95em;
+    letter-spacing: 1px;
+  }
+  .fate-box {
+    text-align: center;
+    padding: 15px;
+    margin: 10px 0;
+    background: rgba(139,0,0,0.1);
+    border: 1px solid #8b0000;
+  }
+  .fate-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.3em;
+    color: #d4a0a0;
+    margin-bottom: 5px;
+  }
+  .fate-desc {
+    font-style: italic;
+    color: #a89870;
+    font-size: 0.95em;
+  }
+  .taboo-box {
+    text-align: center;
+    padding: 12px;
+    margin: 10px 0;
+    background: rgba(139,0,0,0.15);
+    border-left: 3px solid #8b0000;
+    border-right: 3px solid #8b0000;
+  }
+  .taboo-title {
+    font-family: 'Cinzel', serif;
+    color: #d4a0a0;
+    font-size: 1.1em;
+    letter-spacing: 2px;
+  }
+  .taboo-desc {
+    color: #a89870;
+    font-style: italic;
+    font-size: 0.9em;
+    margin-top: 4px;
+  }
+  .archetype-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    background: rgba(201,169,97,0.15);
+    border: 1px solid #c9a961;
+    color: #e8d59a;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85em;
+    letter-spacing: 2px;
+    margin: 5px auto;
+  }
+  .ranged-section {
+    margin-top: 15px;
+    padding: 12px;
+    background: rgba(139,115,64,0.1);
+    border: 1px solid #8b7340;
+  }
+  .ranged-section h3 {
+    font-family: 'Cinzel', serif;
+    color: #c9a961;
+    font-size: 1.1em;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>DARK SOULS</h1>
+  <div class="subtitle">— Remastered · Рандомайзер странника —</div>
+
+  <div class="btn-group">
+    <button onclick="randomizeAll()">⚜ Выковать судьбу ⚜</button>
+    <button class="btn-secondary" onclick="randomizePath()">↻ Новый путь</button>
+  </div>
+
+  <div id="result"></div>
+
+  <div class="quote">«Тьма наступит... и не будет света.»</div>
+</div>
+
+<script>
+const CLASSES = {
+  "Воин": {
+    desc: "Рыцарь из Беррика, владеющий искусством боя на двуручном оружии.",
+    stats: {VIT:11, ATN:8, END:11, STR:14, DEX:13, RES:11, INT:9, FTH:9},
+    items: ["Двуручный меч","Круглый щит","Доспехи воина Беррика"],
+    gift: "Гарантийный камень души",
+    magic: null
+  },
+  "Рыцарь": {
+    desc: "Истребитель драконов, облачённый в тяжёлые доспехи.",
+    stats: {VIT:12, ATN:10, END:14, STR:11, DEX:13, RES:11, INT:8, FTH:9},
+    items: ["Прямой меч","Королевский щит","Доспехи рыцаря-странника"],
+    gift: "Маленькое кольцо",
+    magic: null
+  },
+  "Странник": {
+    desc: "Ловкий воин, привыкший к дальним походам.",
+    stats: {VIT:10, ATN:10, END:10, STR:10, DEX:14, RES:11, INT:8, FTH:11},
+    items: ["Скимитар","Круглый щит","Доспехи странника"],
+    gift: "Кольцо-трава",
+    magic: null
+  },
+  "Вор": {
+    desc: "Проворный разбойник, мастер засад и обмана.",
+    stats: {VIT:9, ATN:11, END:9, STR:10, DEX:14, RES:11, INT:9, FTH:8},
+    items: ["Парные кинжалы","Маленький щит","Доспехи вора"],
+    gift: "Ключ от подвала",
+    magic: null
+  },
+  "Бандит": {
+    desc: "Свирепый разбойник, полагающийся на грубую силу.",
+    stats: {VIT:12, ATN:9, END:12, STR:14, DEX:14, RES:11, INT:8, FTH:8},
+    items: ["Топор","Целебный щит","Доспехи бандита"],
+    gift: "Красный кольцевой камень",
+    magic: null
+  },
+  "Охотник": {
+    desc: "Стрелок, привыкший сражаться на расстоянии.",
+    stats: {VIT:10, ATN:11, END:11, STR:11, DEX:14, RES:11, INT:8, FTH:12},
+    items: ["Копьё","Короткий лук","Стрелы x20","Доспехи охотника"],
+    gift: "Кольцо хищника",
+    magic: null
+  },
+  "Чародей": {
+    desc: "Ученик магов Соркера, повелитель волшебных чар.",
+    stats: {VIT:8, ATN:15, END:8, STR:9, DEX:11, RES:11, INT:15, FTH:8},
+    items: ["Волшебный свиток","Кинжал чародея","Чародейский посох","Заклинания: Волшебная стрела x2","Доспехи чародея"],
+    gift: "Чёрная огненная бомба x2",
+    magic: "sorcery"
+  },
+  "Пиромант": {
+    desc: "Странствующий маг огня из Великой Пустоши.",
+    stats: {VIT:10, ATN:12, END:11, STR:12, DEX:10, RES:11, INT:12, FTH:12},
+    items: ["Топор","Круглый щит","Пиромантийское пламя","Заклинание: Огненный шар","Доспехи пироманта"],
+    gift: "Гарантийный камень души",
+    magic: "pyromancy"
+  },
+  "Клирик": {
+    desc: "Служитель бога, владеющий чудесами веры.",
+    stats: {VIT:11, ATN:11, END:10, STR:12, DEX:9, RES:11, INT:8, FTH:14},
+    items: ["Булава","Круглый щит","Талисман","Чудеса: Исцеление, Изгнание","Доспехи клирика"],
+    gift: "Чёрная огненная бомба x2",
+    magic: "miracle"
+  },
+  "Лишённый": {
+    desc: "Ничтожество, лишённое всего, кроме воли к выживанию.",
+    stats: {VIT:11, ATN:11, END:11, STR:11, DEX:11, RES:11, INT:11, FTH:11},
+    items: ["Дубина","Целебный щит","Нагота"],
+    gift: "Чёрная огненная бомба x2",
+    magic: null
+  }
+};
+
+const ARCHETYPES = [
+  {
+    name: "Силач",
+    desc: "Громила, сокрушающий врагов одним ударом.",
+    primary: ["STR", "END", "VIT"],
+    secondary: ["RES"],
+    avoid: ["INT", "FTH"],
+    weapons: ["Большой меч","Гигантский молот","Двуручный топор","Клеймор","Драконий топор"]
+  },
+  {
+    name: "Ловкач",
+    desc: "Танцующий клинок, наносящий серию быстрых ударов.",
+    primary: ["DEX", "END", "ATN"],
+    secondary: ["VIT"],
+    avoid: ["STR", "INT"],
+    weapons: ["Катана","Рапира","Прайдер","Хайлер-меч","Клинок Артемиды"]
+  },
+  {
+    name: "Чародей",
+    desc: "Маг, испепеляющий врагов волшебными стрелами.",
+    primary: ["INT", "ATN"],
+    secondary: ["RES"],
+    avoid: ["STR", "FTH"],
+    weapons: ["Посох Логана","Кинжал чародея","Волшебный свиток"],
+    magic: "sorcery"
+  },
+  {
+    name: "Пиромант",
+    desc: "Повелитель огня, сжигающий всё на своём пути.",
+    primary: ["INT", "FTH", "STR"],
+    secondary: ["END"],
+    avoid: ["DEX"],
+    weapons: ["Пиромантийское пламя","Топор","Булава"],
+    magic: "pyromancy"
+  },
+  {
+    name: "Клирик",
+    desc: "Служитель света, исцеляющий и карающий.",
+    primary: ["FTH", "ATN", "VIT"],
+    secondary: ["END"],
+    avoid: ["INT"],
+    weapons: ["Булава","Талисман","Колокольчик"],
+    magic: "miracle"
+  },
+  {
+    name: "Рыцарь Хаоса",
+    desc: "Гибрид силы и магии, сочетающий клинок и чары.",
+    primary: ["STR", "INT"],
+    secondary: ["END", "VIT"],
+    avoid: ["FTH"],
+    weapons: ["Лунный меч","Клинок Кристаллов","Магический топор"],
+    magic: "sorcery"
+  },
+  {
+    name: "Тёмный Паладин",
+    desc: "Воин веры, несущий божественный гнев.",
+    primary: ["STR", "FTH"],
+    secondary: ["VIT", "END"],
+    avoid: ["INT"],
+    weapons: ["Меч Тёмного Духа","Булава богов","Талисман"],
+    magic: "miracle"
+  },
+  {
+    name: "Танк",
+    desc: "Непробиваемая крепость, переживающая всё.",
+    primary: ["VIT", "END", "RES"],
+    secondary: ["STR"],
+    avoid: ["INT", "FTH"],
+    weapons: ["Башенный щит","Тяжёлые доспехи","Булава"]
+  },
+  {
+    name: "Стеклянная пушка",
+    desc: "Максимум урона, минимум защиты. Один удар — одна жизнь.",
+    primary: ["STR", "DEX"],
+    secondary: ["INT"],
+    avoid: ["VIT", "RES"],
+    weapons: ["Катана","Кинжал","Лёгкий лук"]
+  },
+  {
+    name: "Универсал",
+    desc: "Мастер на все руки, но не мастер ни в чём.",
+    primary: ["STR", "DEX", "INT", "FTH"],
+    secondary: ["VIT", "END"],
+    avoid: [],
+    weapons: ["Прямой меч","Копьё","Короткий лук"]
+  },
+  {
+    name: "Лучник",
+    desc: "Смерть с расстояния. Ни один враг не увидит тебя.",
+    primary: ["DEX", "ATN", "END"],
+    secondary: ["RES"],
+    avoid: ["STR"],
+    weapons: ["Длинный лук","Чёрный лук Изалит","Композитный лук"],
+    ranged: true
+  },
+  {
+    name: "Арбалетчик",
+    desc: "Тяжёлая дальнобойная артиллерия. Один выстрел — один труп.",
+    primary: ["STR", "ATN", "DEX"],
+    secondary: ["END"],
+    avoid: ["INT"],
+    weapons: ["Тяжёлый арбалет","Арбалет","Лёгкий арбалет"],
+    ranged: true
+  },
+  {
+    name: "Проклятый",
+    desc: "Существо, отмеченное тьмой. Непредсказуемый и опасный.",
+    primary: ["VIT", "RES", "FTH"],
+    secondary: ["INT"],
+    avoid: ["DEX"],
+    weapons: ["Дубина","Проклятый клинок","Тёмный талисман"]
+  }
+];
+
+const PROJECTILES = {
+  bows: {
+    "Длинный лук": ["Стандартные стрелы x50", "Огненные стрелы x20", "Отравленные стрелы x10"],
+    "Чёрный лук Изалит": ["Огненные стрелы x30", "Стандартные стрелы x50"],
+    "Композитный лук": ["Стандартные стрелы x50", "Большие стрелы x15", "Отравленные стрелы x10"]
+  },
+  crossbows: {
+    "Тяжёлый арбалет": ["Тяжёлые болты x20", "Стандартные болты x30"],
+    "Арбалет": ["Стандартные болты x40", "Тяжёлые болты x15"],
+    "Лёгкий арбалет": ["Стандартные болты x50"]
+  }
+};
+
+// СУДЬБЫ — только реализуемые самоограничения
+const FATES = [
+  {
+    name: "Путь неофита",
+    desc: "Нельзя тратить души на уровни, покупки у торговцев и улучшение снаряжения до победы над первым боссом или элитным врагом."
+  },
+  {
+    name: "Путь аскета",
+    desc: "Нельзя повышать уровень и покупать предметы до победы над первым боссом."
+  },
+  {
+    name: "Путь странника",
+    desc: "Нельзя возвращаться в уже пройденные локации. Только движение вперёд."
+  },
+  {
+    name: "Путь кузнеца",
+    desc: "Нельзя улучшать оружие и броню до победы над первым боссом."
+  },
+  {
+    name: "Путь торговца",
+    desc: "Нельзя покупать предметы у торговцев до победы над первым боссом. Только лут."
+  },
+  {
+    name: "Путь чести",
+    desc: "Нельзя призывать фантомов для помощи в битвах с боссами. Только одиночное прохождение."
+  },
+  {
+    name: "Путь скупого",
+    desc: "Нельзя тратить души на уровни до победы над двумя боссами. Души — только на покупки и апгрейды."
+  },
+  {
+    name: "Путь охотника",
+    desc: "Нельзя покупать оружие и броню у торговцев. Только найденное в мире."
+  },
+  {
+    name: "Путь ограниченных",
+    desc: "Максимум 5 фляг эстуса за всё прохождение. Не увеличивать количество у Хранительницы Огня."
+  },
+  {
+    name: "Путь одиночки",
+    desc: "Нельзя оставлять послания и знаки призыва. Нельзя видеть следы других игроков."
+  },
+  {
+    name: "Путь бережливого",
+    desc: "Нельзя тратить души на уровни до Анор Лондо. Только на снаряжение и апгрейды."
+  },
+  {
+    name: "Путь скитальца",
+    desc: "Нельзя отдыхать у одного костра более двух раз. Нашёл новый — иди дальше."
+  }
+];
+
+// КЛЯТВЫ-ТАБУ
+const TABOOS = [
+  {
+    name: "Отречение от магии",
+    desc: "Нельзя использовать волшебные заклинания (сорц).",
+    incompatible: ["sorcery"]
+  },
+  {
+    name: "Отречение от чудес",
+    desc: "Нельзя использовать божественные чудеса.",
+    incompatible: ["miracle"]
+  },
+  {
+    name: "Отречение от огня",
+    desc: "Нельзя использовать пиромантию.",
+    incompatible: ["pyromancy"]
+  },
+  {
+    name: "Только двуручное",
+    desc: "Оружие можно держать только двумя руками. Щиты запрещены.",
+    incompatible: []
+  },
+  {
+    name: "Только щит и меч",
+    desc: "Магия запрещена. Только ближний бой со щитом.",
+    incompatible: ["sorcery", "pyromancy", "miracle"]
+  },
+  {
+    name: "Голая кожа",
+    desc: "Нельзя носить броню. Только лёгкие одежды.",
+    incompatible: []
+  },
+  {
+    name: "Только дальний бой",
+    desc: "Начинать каждую схватку с расстояния. Ближний бой — крайняя мера.",
+    incompatible: []
+  },
+  {
+    name: "Исцеление в бою",
+    desc: "Лечиться (эстус, травы, чудеса) можно ТОЛЬКО во время боя, когда рядом враги. Вне боя — запрещено.",
+    incompatible: []
+  },
+  {
+    name: "Исцеление вне боя",
+    desc: "Лечиться можно ТОЛЬКО в безопасной зоне, вне боя. В бою — терпи до конца схватки.",
+    incompatible: []
+  },
+  {
+    name: "Путь тьмы",
+    desc: "Нельзя использовать светлую магию и божественные чудеса.",
+    incompatible: ["miracle"]
+  },
+  {
+    name: "Без эстуса",
+    desc: "Не использовать Эстус. Только травы и чудеса исцеления.",
+    incompatible: []
+  },
+  {
+    name: "Только кинжалы",
+    desc: "Можно использовать только кинжалы и даггеры.",
+    incompatible: []
+  },
+  {
+    name: "Без щита",
+    desc: "Нельзя экипировать щиты. Только парирование или уклонение.",
+    incompatible: []
+  },
+  {
+    name: "Без колец",
+    desc: "Нельзя экипировать кольца. Только базовая экипировка.",
+    incompatible: []
+  },
+  {
+    name: "Один костёр",
+    desc: "Можно отдыхать у костра только один раз на каждую локацию.",
+    incompatible: []
+  },
+  {
+    name: "Только магия",
+    desc: "Нельзя использовать физическое оружие ближнего боя. Только заклинания.",
+    incompatible: []
+  },
+  {
+    name: "Путь самурая",
+    desc: "Только катаны и оружие ловкости. Никакой тяжёлой брони.",
+    incompatible: []
+  },
+  {
+    name: "Без второстепенного оружия",
+    desc: "Можно экипировать только одно оружие в правой руке. Левая рука пуста.",
+    incompatible: []
+  }
+];
+
+const LOCATIONS = [
+  {name:"Храм Огня", note:"Убежище между мирами, у костра"},
+  {name:"Немерклый приют", note:"Первые шаги проклятого"},
+  {name:"Город Неити", note:"Первые улицы проклятых"},
+  {name:"Немерклый приход", note:"Колокольня и дракон-страж", req:["Город Неити"]},
+  {name:"Глубины", note:"Канализационные катакомбы", req:["Город Неити"]},
+  {name:"Крепость Сена", note:"Ловушки древних богов", req:["Немерклый приход"]},
+  {name:"Анор Лондо", note:"Вечный город богов", req:["Крепость Сена"]},
+  {name:"Кладбище гигантов", note:"Вечная тьма и кости древних"},
+  {name:"Гробница Гигантов", note:"Путь к Владыке Могилы", req:["Кладбище гигантов"]},
+  {name:"Город Нью Лондо", note:"Затопленные руины проклятых"},
+  {name:"Бездна", note:"Обитель четырёх королей", req:["Город Нью Лондо"]},
+  {name:"Сад Тёмного Корня", note:"Лунный сад с серебряным деревом"},
+  {name:"Тёмный Корень", note:"Логово Великого Серого Волка Сиф", req:["Сад Тёмного Корня"]},
+  {name:"Кристальные пещеры", note:"Обитель Сефера, повелителя кристаллов"},
+  {name:"Блайтаун", note:"Ядовитые болота и отчаяние", req:["Глубины"]},
+  {name:"Домен Квалаг", note:"Царство Демона-Хаоса", req:["Блайтаун"]},
+  {name:"Демонические руины", note:"Лавовые пещеры под Квалагом", req:["Домен Квалаг"]},
+  {name:"Потерянный Изалит", note:"Обитель Матери Хаоса", req:["Демонические руины"]},
+  {name:"Архивы Герцога", note:"Обитель безумного Сефера", req:["Анор Лондо"]},
+  {name:"Расписной мир Ариамиса", note:"Зимний мир за картиной"},
+  {name:"Убежище Улаклис", note:"Затерянный город в вечной тьме (DLC)"},
+  {name:"Святилище Улаклис", note:"Городское святилище (DLC)", req:["Убежище Улаклис"]}
+];
+
+let currentClass = null;
+let currentStats = null;
+let currentItems = null;
+let currentPath = null;
+let currentArchetype = null;
+let currentFate = null;
+let currentTaboo = null;
+
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function randomizeStatsByArchetype(base, archetype) {
+  const stats = {...base};
+  let points = 40;
+  const keys = Object.keys(stats);
+
+  while (points > 0) {
+    let pool = [];
+    archetype.primary.forEach(k => { for (let i = 0; i < 5; i++) pool.push(k); });
+    archetype.secondary.forEach(k => { for (let i = 0; i < 2; i++) pool.push(k); });
+    archetype.avoid.forEach(k => { pool.push(k); });
+    keys.forEach(k => {
+      if (!archetype.primary.includes(k) && !archetype.secondary.includes(k) && !archetype.avoid.includes(k)) {
+        for (let i = 0; i < 2; i++) pool.push(k);
+      }
+    });
+
+    const k = pick(pool);
+    const add = Math.min(points, randInt(1, 4));
+    stats[k] += add;
+    points -= add;
+  }
+  return stats;
+}
+
+function randomizeItems(classItems, archetype) {
+  const weapon = pick(archetype.weapons);
+  
+  let projectiles = null;
+  if (archetype.ranged) {
+    const isBow = archetype.name === "Лучник";
+    const projPool = isBow ? PROJECTILES.bows : PROJECTILES.crossbows;
+    const availableProj = projPool[weapon] || [];
+    
+    const numProj = Math.min(availableProj.length, randInt(1, 2));
+    projectiles = shuffle(availableProj).slice(0, numProj);
+  }
+  
+  return { base: classItems, weapon, projectiles };
+}
+
+function pickCompatibleTaboo(classData, archetype) {
+  const classMagic = classData.magic;
+  const archetypeMagic = archetype.magic || null;
+  
+  const usedMagic = new Set();
+  if (classMagic) usedMagic.add(classMagic);
+  if (archetypeMagic) usedMagic.add(archetypeMagic);
+  
+  const compatible = TABOOS.filter(taboo => {
+    if (!taboo.incompatible || taboo.incompatible.length === 0) return true;
+    return !taboo.incompatible.some(magic => usedMagic.has(magic));
+  });
+  
+  if (compatible.length === 0) {
+    return TABOOS.find(t => !t.incompatible || t.incompatible.length === 0) || TABOOS[0];
+  }
+  
+  return pick(compatible);
+}
+
+function randomizePath() {
+  const placed = new Set();
+  const result = [];
+  const remaining = [...LOCATIONS];
+
+  const start = ["Немерклый приют", "Храм Огня"];
+  start.forEach(n => {
+    const loc = LOCATIONS.find(l => l.name === n);
+    result.push(loc);
+    placed.add(n);
+  });
+
+  let safety = 0;
+  while (result.length < LOCATIONS.length && safety < 200) {
+    const available = remaining.filter(l =>
+      !placed.has(l.name) &&
+      (!l.req || l.req.every(r => placed.has(r)))
+    );
+    if (available.length === 0) {
+      const fallback = remaining.find(l => !placed.has(l.name));
+      if (fallback) {
+        result.push(fallback);
+        placed.add(fallback.name);
+      }
+    } else {
+      const choice = pick(available);
+      result.push(choice);
+      placed.add(choice.name);
+    }
+    safety++;
+  }
+  return result;
+}
+
+function render() {
+  const statLabels = {VIT:"Живучесть",ATN:"Внимание",END:"Выносливость",STR:"Сила",DEX:"Ловкость",RES:"Сопротивление",INT:"Интеллект",FTH:"Вера"};
+  const statsHtml = Object.entries(currentStats).map(([k,v]) => {
+    return `<div class="stat-row"><span class="stat-name">${statLabels[k]}</span><span class="stat-value">${v}</span></div>`;
+  }).join("");
+
+  const baseItemsHtml = currentItems.base.map(i => `<li>${i}</li>`).join("");
+  
+  let projectilesHtml = "";
+  if (currentItems.projectiles && currentItems.projectiles.length > 0) {
+    const projListHtml = currentItems.projectiles.map(p => `<li>${p}</li>`).join("");
+    projectilesHtml = `
+      <div class="ranged-section">
+        <h3>🏹 Снаряды</h3>
+        <ul class="items-list projectiles">${projListHtml}</ul>
+      </div>
+    `;
+  }
+
+  const pathHtml = currentPath.map(l =>
+    `<li>${l.name}<span class="path-note">${l.note}</span></li>`
+  ).join("");
+
+  document.getElementById("result").innerHTML = `
+    <div class="panel fade-in">
+      <h2>⚜ Класс ⚜</h2>
+      <div class="class-name">${currentClass}</div>
+      <div class="class-desc">${CLASSES[currentClass].desc}</div>
+      <div style="text-align:center;color:#8a7a55;font-size:0.9em;">Дар: <em>${CLASSES[currentClass].gift}</em></div>
+    </div>
+
+    <div class="panel fade-in">
+      <h2>⚜ Архетип ⚜</h2>
+      <div style="text-align:center;"><span class="archetype-tag">${currentArchetype.name}</span></div>
+      <div class="class-desc">${currentArchetype.desc}</div>
+      <div style="text-align:center;color:#8a7a55;font-size:0.9em;margin-top:10px;">
+        Рекомендуемое оружие: <em style="color:#e8d59a;">${currentItems.weapon}</em>
+      </div>
+    </div>
+
+    <div class="panel fade-in">
+      <h2>⚜ Судьба ⚜</h2>
+      <div class="fate-box">
+        <div class="fate-title">☠ ${currentFate.name}</div>
+        <div class="fate-desc">${currentFate.desc}</div>
+      </div>
+    </div>
+
+    <div class="panel fade-in">
+      <h2>⚜ Характеристики ⚜</h2>
+      <div class="stats-grid">${statsHtml}</div>
+    </div>
+
+    <div class="panel fade-in">
+      <h2>⚜ Клятва ⚜</h2>
+      <div class="taboo-box">
+        <div class="taboo-title">⚠ ${currentTaboo.name} ⚠</div>
+        <div class="taboo-desc">${currentTaboo.desc}</div>
+      </div>
+    </div>
+
+    <div class="panel fade-in">
+      <h2>⚜ Снаряжение ⚜</h2>
+      <ul class="items-list">${baseItemsHtml}</ul>
+      ${projectilesHtml}
+    </div>
+
+    <div class="panel fade-in">
+      <h2>⚜ Путь странника ⚜</h2>
+      <ol class="path-list">${pathHtml}</ol>
+    </div>
+  `;
+}
+
+function randomizeAll() {
+  const classNames = Object.keys(CLASSES);
+  currentClass = pick(classNames);
+  currentArchetype = pick(ARCHETYPES);
+  currentFate = pick(FATES);
+  currentTaboo = pickCompatibleTaboo(CLASSES[currentClass], currentArchetype);
+
+  const baseStats = CLASSES[currentClass].stats;
+  currentStats = randomizeStatsByArchetype({...baseStats}, currentArchetype);
+
+  currentItems = randomizeItems(CLASSES[currentClass].items, currentArchetype);
+  currentPath = randomizePath();
+  render();
+}
+
+randomizeAll();
+</script>
+</body>
+</html>
